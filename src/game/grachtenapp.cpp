@@ -5,10 +5,12 @@
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
 #include "engine/memixer.h"
+#include "engine/meutil.h"
 #include "engine/audio/meaudio.h"
 #include "gameinfo.h"
 #include "module.h"
 #include "objectlist.h"
+#include "sound.h"
 
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
 extern ME3DAPI* g_unk0x522e6c;
@@ -384,6 +386,44 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
 bool CGrachtenApp::HasJoystick() // name guessed
 {
     return g_joystick && g_joystick->m_unk0x04;
+}
+
+// Makes sure a player profile is selected: when the settings' index already
+// points at an entry it does nothing, otherwise it reads the registered name
+// ("FullName" under HKLM\Software\Davilex\Shared\Registration) and hands it
+// to FUN_00405d00, which makes it the current profile. When the registry
+// cannot give a name it logs why and selects the string-table text 10148
+// instead. name guessed
+// FUNCTION: GRACHTEN 0x00408300
+void CGrachtenApp::FUN_00408300() // name guessed
+{
+    HKEY key;             // name guessed
+    DWORD size = 0x100;   // name guessed
+    DWORD type = 0;       // name guessed
+    char name[256];       // name guessed
+
+    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()
+            && m_entries.begin() + m_config.m_unk0x3c != NULL) {
+        return;
+    }
+
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "Software\\Davilex\\Shared\\Registration",
+                0, KEY_READ, &key) != 0) {
+        MEDebugPrint("Unable to open HKEY_LOCAL_MACHINE\\Software\\Davilex\\"
+                "Shared\\Registration\n");
+    }
+    else {
+        if (RegQueryValueExA(key, "FullName", NULL, &type, (LPBYTE) name, &size) == 0
+                && type == REG_SZ) {
+            RegCloseKey(key);
+            FUN_00405d00(name);
+            return;
+        }
+        RegCloseKey(key);
+        MEDebugPrint("Unable to read FullName from the registry\n");
+    }
+
+    FUN_00405d00(g_stringTable.GetString(10148));
 }
 
 // STUB: GRACHTEN 0x00408ad0

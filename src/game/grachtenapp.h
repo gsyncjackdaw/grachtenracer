@@ -151,6 +151,7 @@ public:
     void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
     void DropWordList();       // not in the exe, name guessed
     bool HasJoystick();        // 0x00408260, name guessed
+    void FUN_00408300();       // 0x00408300, name guessed
 };
 
 // The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
